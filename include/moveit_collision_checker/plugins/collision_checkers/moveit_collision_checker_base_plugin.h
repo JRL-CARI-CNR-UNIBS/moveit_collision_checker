@@ -63,7 +63,7 @@ public:
   EIGEN_MAKE_ALIGNED_OPERATOR_NEW
 
   /**
-   * @brief Empty constructor for CollisionCheckerBase. The function init() must be called afterwards.
+   * @brief Empty constructor for MoveitCollisionCheckerBasePlugin. The function init() must be called afterwards.
    */
   MoveitCollisionCheckerBasePlugin()
   {

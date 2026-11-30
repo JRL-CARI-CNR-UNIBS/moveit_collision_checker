@@ -312,7 +312,7 @@ void ParallelMoveitCollisionChecker::setPlanningScene(planning_scene::PlanningSc
 }
 
 void ParallelMoveitCollisionChecker::queueConnection(const Eigen::VectorXd& configuration1,
-                                                     const Eigen::VectorXd& configuration2)
+                                                       const Eigen::VectorXd& configuration2)
 {
   double distance = (configuration2 - configuration1).norm();
   if (distance < min_distance_)
@@ -333,7 +333,7 @@ void ParallelMoveitCollisionChecker::queueConnection(const Eigen::VectorXd& conf
 }
 
 bool ParallelMoveitCollisionChecker::checkConnection(const Eigen::VectorXd& configuration1,
-                                                     const Eigen::VectorXd& configuration2)
+                                                       const Eigen::VectorXd& configuration2)
 {
   resetQueue();
   if (!check(configuration1))
@@ -345,7 +345,7 @@ bool ParallelMoveitCollisionChecker::checkConnection(const Eigen::VectorXd& conf
 }
 
 bool ParallelMoveitCollisionChecker::checkConnFromConf(const ConnectionPtr& conn,
-                                                       const Eigen::VectorXd& this_conf)
+                                                         const Eigen::VectorXd& this_conf)
 {
   resetQueue();
   Eigen::VectorXd parent = conn->getParent()->getConfiguration();
