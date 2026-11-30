@@ -26,10 +26,14 @@ ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-#include <ros/ros.h>
-#include <moveit_msgs/PlanningScene.h>
+#include <rclcpp/rclcpp.hpp>
+#include <moveit_msgs/msg/planning_scene.hpp>
 #include <cnr_class_loader/register_macro.hpp>
-#include <moveit/planning_scene/planning_scene.h>
+#if __has_include(<moveit/planning_scene/planning_scene.hpp>)
+#include <moveit/planning_scene/planning_scene.hpp>  // MoveIt >= Jazzy
+#else
+#include <moveit/planning_scene/planning_scene.h>    // MoveIt Humble
+#endif
 #include <graph_core/collision_checkers/collision_checker_base.h>
 #include <moveit_collision_checker/collision_checkers/moveit_collision_checker.h>
 
@@ -51,7 +55,7 @@ class MoveitCollisionCheckerBasePlugin: std::enable_shared_from_this<MoveitColli
 protected:
 
   /**
-   * @brief collision_checker_ is the graph::collision_check::MoveitCollisionCheckerPtr object built and initialized by this plugin class.
+   * @brief collision_checker_ is the graph::collision_check::MoveitCollisionCheckerPtr collision_checker_ object built and initialized by this plugin class.
    */
   graph::collision_check::MoveitCollisionCheckerPtr collision_checker_;
 
@@ -85,14 +89,14 @@ public:
 
   /**
    * @brief init Initialise the graph::collision_check::MoveitCollisionCheckerPtr object, defining its main attributes.
-   * @param param_ns defines the namespace under which parameter are searched for using cnr_param library. MoveitCollisionChecker requires group_name and checker_resolution as parameters.
+   * @param params parameters of the checker (see graph_core/params.h). MoveitCollisionChecker requires group_name and checker_resolution as parameters.
    * @param planning_scene Pointer to the MoveIt! PlanningScene.
-   * @param logger Pointer to a TraceLogger for logging.
+   * @param logger Logger (see graph_core/logger.h).
    * @return True if correctly initialised, False if already initialised.
    */
-  virtual bool init(const std::string& param_ns,
+  virtual bool init(const graph::core::ParamMap& params,
                     const planning_scene::PlanningScenePtr& planning_scene,
-                    const cnr_logger::TraceLoggerPtr& logger)=0;
+                    const graph::core::LoggerPtr& logger)=0;
 };
 
 } //namespace collision_check

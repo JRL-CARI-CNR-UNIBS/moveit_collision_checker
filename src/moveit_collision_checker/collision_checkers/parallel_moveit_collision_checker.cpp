@@ -33,16 +33,16 @@ namespace collision_check
 {
 
 ParallelMoveitCollisionChecker::ParallelMoveitCollisionChecker(const planning_scene::PlanningScenePtr &planning_scene,
-                                                                   const std::string& group_name,
-                                                                   const cnr_logger::TraceLoggerPtr& logger,
-                                                                   const int& threads_num,
-                                                                   const double& min_distance):
+                                                               const std::string& group_name,
+                                                               const graph::core::LoggerPtr& logger,
+                                                               const int& threads_num,
+                                                               const double& min_distance):
   MoveitCollisionChecker(planning_scene,group_name,logger,min_distance),
   threads_num_(threads_num)
 {
   if (threads_num<=0)
   {
-    CNR_FATAL(logger_,"number of thread should be positive");
+    GC_FATAL(logger_,"number of thread should be positive");
     throw std::invalid_argument("number of thread should be positive");
   }
 
@@ -64,17 +64,17 @@ ParallelMoveitCollisionChecker::ParallelMoveitCollisionChecker(const planning_sc
 }
 
 bool ParallelMoveitCollisionChecker::init(const planning_scene::PlanningScenePtr& planning_scene,
-                                            const std::string& group_name,
-                                            const cnr_logger::TraceLoggerPtr& logger,
-                                            const int& threads_num,
-                                            const double& min_distance)
+                                          const std::string& group_name,
+                                          const graph::core::LoggerPtr& logger,
+                                          const int& threads_num,
+                                          const double& min_distance)
 {
   if(not MoveitCollisionChecker::init(planning_scene,group_name,logger,min_distance))
     return false;
 
   if (threads_num<=0)
   {
-    CNR_FATAL(logger_,"number of thread should be positive");
+    GC_FATAL(logger_,"number of thread should be positive");
     throw std::invalid_argument("number of thread should be positive");
   }
   else
@@ -130,7 +130,7 @@ void ParallelMoveitCollisionChecker::queueUp(const Eigen::VectorXd &q)
   }
   else
   {
-    CNR_FATAL(logger_,"q is empty");
+    GC_FATAL(logger_,"q is empty");
     throw std::invalid_argument("q is empty");
   }
 }
@@ -161,7 +161,7 @@ bool ParallelMoveitCollisionChecker::checkAllQueues()
 
 void ParallelMoveitCollisionChecker::collisionThread(int thread_idx)
 {
-  robot_state::RobotStatePtr state=std::make_shared<robot_state::RobotState>(planning_scenes_.at(thread_idx)->getCurrentState());
+  moveit::core::RobotStatePtr state=std::make_shared<moveit::core::RobotState>(planning_scenes_.at(thread_idx)->getCurrentState());
   const std::vector<std::vector<double>>& queue=queues_.at(thread_idx);
   for (const std::vector<double>& configuration: queue)
   {
@@ -196,7 +196,7 @@ void ParallelMoveitCollisionChecker::collisionThread(int thread_idx)
 
 ParallelMoveitCollisionChecker::~ParallelMoveitCollisionChecker()
 {
-  CNR_DEBUG(logger_,"Closing collision threads");
+  GC_DEBUG(logger_,"Closing collision threads");
   stop_check_=true;
 
   pool_->wait();
@@ -206,10 +206,10 @@ ParallelMoveitCollisionChecker::~ParallelMoveitCollisionChecker()
 
   pool_->purge();
 
-  CNR_DEBUG(logger_,"Collision threads closed");
+  GC_DEBUG(logger_,"Collision threads closed");
 }
 
-bool ParallelMoveitCollisionChecker::asyncSetPlanningSceneMsg(const moveit_msgs::PlanningScene& msg, const int& idx)
+bool ParallelMoveitCollisionChecker::asyncSetPlanningSceneMsg(const moveit_msgs::msg::PlanningScene& msg, const int& idx)
 {
   bool res = true;
   for(int i=idx;i<(idx+GROUP_SIZE);i++)
@@ -219,7 +219,7 @@ bool ParallelMoveitCollisionChecker::asyncSetPlanningSceneMsg(const moveit_msgs:
 
     if(not planning_scenes_[i]->usePlanningSceneMsg(msg))
     {
-      CNR_ERROR_THROTTLE(logger_,1,"Unable to upload scene");
+      GC_ERROR_THROTTLE(logger_,1,"Unable to upload scene");
       res = false;
     }
   }
@@ -240,7 +240,7 @@ bool ParallelMoveitCollisionChecker::asyncSetPlanningScene(const planning_scene:
   return true;
 }
 
-void ParallelMoveitCollisionChecker::setPlanningSceneMsg(const moveit_msgs::PlanningScene& msg)
+void ParallelMoveitCollisionChecker::setPlanningSceneMsg(const moveit_msgs::msg::PlanningScene& msg)
 {
   stop_check_=true;
 
@@ -250,7 +250,7 @@ void ParallelMoveitCollisionChecker::setPlanningSceneMsg(const moveit_msgs::Plan
   assert(pool_->get_tasks_running() == 0);
 
   if (!planning_scene_->usePlanningSceneMsg(msg))
-    CNR_ERROR_THROTTLE(logger_,1,"Unable to upload scene");
+    GC_ERROR_THROTTLE(logger_,1,"Unable to upload scene");
 
   int n_groups = std::floor(threads_num_/GROUP_SIZE);
   if(threads_num_%GROUP_SIZE == 0 && n_groups != 0)
@@ -272,7 +272,7 @@ void ParallelMoveitCollisionChecker::setPlanningSceneMsg(const moveit_msgs::Plan
   for (int idx=0;idx<n_groups;idx++)
   {
     if(!futures.at(idx).get())
-      CNR_ERROR_THROTTLE(logger_,1,"unable to upload scene");
+      GC_ERROR_THROTTLE(logger_,1,"unable to upload scene");
   }
 }
 
@@ -307,7 +307,7 @@ void ParallelMoveitCollisionChecker::setPlanningScene(planning_scene::PlanningSc
   for (int idx=0;idx<n_groups;idx++)
   {
     if(!futures.at(idx).get())
-      CNR_ERROR_THROTTLE(logger_,1,"Unable to upload scene");
+      GC_ERROR_THROTTLE(logger_,1,"Unable to upload scene");
   }
 }
 
@@ -357,7 +357,7 @@ bool ParallelMoveitCollisionChecker::checkConnFromConf(const ConnectionPtr& conn
 
   if((dist-dist_child-dist_parent)>1e-04)
   {
-    CNR_FATAL(logger_,"The conf is not on the connection between parent and child");
+    GC_FATAL(logger_,"The conf is not on the connection between parent and child");
     throw std::invalid_argument("The conf is not on the connection between parent and child");
   }
 

@@ -26,9 +26,13 @@ ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-#include <ros/ros.h>
-#include <moveit_msgs/PlanningScene.h>
-#include <moveit/planning_scene/planning_scene.h>
+#include <rclcpp/rclcpp.hpp>
+#include <moveit_msgs/msg/planning_scene.hpp>
+#if __has_include(<moveit/planning_scene/planning_scene.hpp>)
+#include <moveit/planning_scene/planning_scene.hpp>  // MoveIt >= Jazzy
+#else
+#include <moveit/planning_scene/planning_scene.h>    // MoveIt Humble
+#endif
 #include <graph_core/collision_checkers/collision_checker_base.h>
 
 namespace graph
@@ -59,9 +63,9 @@ protected:
   planning_scene::PlanningScenePtr planning_scene_;
 
   /**
-   * @brief state_ Pointer to the current state of the robot (robot_state::RobotState) used for collision checking..
+   * @brief state_ Pointer to the current state of the robot (moveit::core::RobotState) used for collision checking.
    */
-  robot_state::RobotStatePtr state_;
+  moveit::core::RobotStatePtr state_;
 
   /**
    * @brief group_name_  Name of the joint group to consider for collision checking.
@@ -90,13 +94,11 @@ protected:
   std::vector<const moveit::core::JointModel*> mimic_joint_models_;
 
   /**
-   * @brief Pointer to a TraceLogger instance for logging.
+   * @brief Pointer to the logger.
    *
-   * This member variable represents a pointer to a TraceLogger instance, allowing
-   * to perform logging operations. TraceLogger is a part of the cnr_logger library.
-   * Ensure that the logger is properly configured and available for use.
+   * Logger used for messages (see graph_core/logger.h); it can be null.
    */
-  cnr_logger::TraceLoggerPtr logger_;
+  graph::core::LoggerPtr logger_;
 
 public:
   EIGEN_MAKE_ALIGNED_OPERATOR_NEW
@@ -116,21 +118,21 @@ public:
    */
   MoveitCollisionChecker(const planning_scene::PlanningScenePtr& planning_scene,
                          const std::string& group_name,
-                         const cnr_logger::TraceLoggerPtr& logger,
+                         const graph::core::LoggerPtr& logger,
                          const double& min_distance = 0.01):
     CollisionCheckerBase(logger,min_distance), //set init_ true
     planning_scene_(planning_scene),
     group_name_(group_name),
     logger_(logger)
   {
-    state_ = std::make_shared<robot_state::RobotState>(planning_scene_->getCurrentState());
+    state_ = std::make_shared<moveit::core::RobotState>(planning_scene_->getCurrentState());
     jmg_ = state_->getJointModelGroup(group_name_);
     joint_names_=jmg_->getActiveJointModelNames();
     joint_models_=jmg_->getActiveJointModels();
     mimic_joint_models_=jmg_->getMimicJointModels();
 
     if (!planning_scene_)
-      CNR_ERROR(logger_,"Invalid planning scene");
+      GC_ERROR(logger_,"Invalid planning scene");
   }
 
   /**
@@ -142,7 +144,7 @@ public:
    */
   virtual bool init(const planning_scene::PlanningScenePtr& planning_scene,
                     const std::string& group_name,
-                    const cnr_logger::TraceLoggerPtr& logger,
+                    const graph::core::LoggerPtr& logger,
                     const double& min_distance = 0.01)
   {
     if(not CollisionCheckerBase::init(logger,min_distance))
@@ -151,14 +153,14 @@ public:
     planning_scene_ = planning_scene;
     group_name_ = group_name;
 
-    state_ = std::make_shared<robot_state::RobotState>(planning_scene_->getCurrentState());
+    state_ = std::make_shared<moveit::core::RobotState>(planning_scene_->getCurrentState());
     jmg_ = state_->getJointModelGroup(group_name_);
     joint_names_=jmg_->getActiveJointModelNames();
     joint_models_=jmg_->getActiveJointModels();
     mimic_joint_models_=jmg_->getMimicJointModels();
 
     if (!planning_scene_)
-      CNR_ERROR(logger_,"Invalid planning scene");
+      GC_ERROR(logger_,"Invalid planning scene");
 
     return true;
   }
@@ -168,10 +170,10 @@ public:
    *
    * @param msg The PlanningScene message.
    */
-  virtual void setPlanningSceneMsg(const moveit_msgs::PlanningScene& msg)
+  virtual void setPlanningSceneMsg(const moveit_msgs::msg::PlanningScene& msg)
   {
     if (!planning_scene_->usePlanningSceneMsg(msg))
-      CNR_ERROR_THROTTLE(logger_,1,"Unable to upload scene");
+      GC_ERROR_THROTTLE(logger_,1,"Unable to upload scene");
   }
 
   /**
@@ -203,7 +205,7 @@ public:
 
     if (!state_->satisfiesBounds(jmg_))
     {
-      CNR_DEBUG(logger_,"Out of bound");
+      GC_DEBUG(logger_,"Out of bound");
       return false;
     }
 
@@ -241,8 +243,6 @@ public:
   }
 
 };
-
-
 
 } //namespace collision_check
 } //namespace graph

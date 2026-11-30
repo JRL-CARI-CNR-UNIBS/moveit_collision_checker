@@ -123,7 +123,7 @@ protected:
    * @param idx Index of the first thread to update.
    * @return True if successful, false otherwise.
    */
-  bool asyncSetPlanningSceneMsg(const moveit_msgs::PlanningScene& msg, const int &idx);
+  bool asyncSetPlanningSceneMsg(const moveit_msgs::msg::PlanningScene& msg, const int &idx);
 
   /**
    * @brief Asynchronously clone and set the PlanningScene for a group of threads.
@@ -162,7 +162,7 @@ public:
    */
   ParallelMoveitCollisionChecker(const planning_scene::PlanningScenePtr& planning_scene,
                                  const std::string& group_name,
-                                 const cnr_logger::TraceLoggerPtr& logger,
+                                 const graph::core::LoggerPtr& logger,
                                  const int& threads_num=4,
                                  const double& min_distance = 0.01);
 
@@ -182,7 +182,7 @@ public:
    */
   virtual bool init(const planning_scene::PlanningScenePtr& planning_scene,
                     const std::string& group_name,
-                    const cnr_logger::TraceLoggerPtr& logger,
+                    const graph::core::LoggerPtr& logger,
                     const int& threads_num=4,
                     const double& min_distance = 0.0);
 
@@ -191,7 +191,7 @@ public:
    *
    * @param msg The PlanningScene message.
    */
-  virtual void setPlanningSceneMsg(const moveit_msgs::PlanningScene& msg) override;
+  virtual void setPlanningSceneMsg(const moveit_msgs::msg::PlanningScene& msg) override;
 
   /**
    * @brief Set the PlanningScene for the entire group of threads.
